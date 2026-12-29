@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>RONIT: Built to Drive — Visual Update 5</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="A 3D racing game with a garage of six cars, quick races against computer drivers and free roam. Drive with touch buttons or a keyboard, with drifting, nitro and a dark premium look.">
 <style>:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}html,body{margin:0;height:100%;overflow:hidden;background:#090a0b;color:#e9e6df;font:14px system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#v{position:fixed;inset:0;width:100%;height:100%}button,input,select{font:inherit;color:inherit;background:#15171acc;border:1px solid #bfa87466;border-radius:3px;padding:8px 12px}
@@ -656,8 +657,10 @@ const esc=v=>String(v).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const AV=[['#1b1622','#2a2438','#9b6bff'],['#4a2a1a','#1d2b45','#ffc928'],['#d9d4e8','#3a1d2b','#ff5a7a'],['#10243a','#123030','#33d6c0']];
 const avatar=i=>{const[h,c,a]=AV[i]||AV[0];return`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#8f86a8"/><path d="M12 100Q16 70 36 66L50 76L64 66Q84 70 88 100Z" fill="${c}"/><path d="M44 58h13v14l-7 5-6-5z" fill="#d7ad96"/><ellipse cx="51" cy="44" rx="19" ry="22" fill="#e8c0a6"/><path d="M28 50Q20 14 50 14Q82 12 74 52L68 34L62 42L58 30L48 42L46 32L36 46L34 38Z" fill="${h}"/><path d="M40 47h8M56 47h8" stroke="#222" stroke-width="3"/><path d="M36 68L50 80L64 68" fill="none" stroke="${a}" stroke-width="3"/></svg>`};
 const fix=()=>{save.av=save.av||0;save.tags=save.tags||['Speedster']};fix();
-function google(){if(!db)return alert('Google login abhi setup nahi hua. File mein FIREBASE_CONFIG bharo aur game ko https website par host karo.');
-firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>{uid=r.user.uid;if(!save.made)save.name=(r.user.displayName||'Driver').slice(0,16);save.made=1;store();$('#acc')?.remove();profile()}).catch(e=>alert('Google login fail: '+e.message))}
+function say(m){let e=$('#msg');if(!e){e=document.createElement('div');e.id='msg';e.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#300;color:#fff;border:1px solid #f66;padding:10px;text-align:center;user-select:text;-webkit-user-select:text';document.body.appendChild(e)}e.textContent=m+' (tap to close)';e.onclick=()=>e.remove()}
+function google(){if(!db)return say('Firebase load nahi hua. Page: '+location.href);
+say('Google login khul raha hai...');
+firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>{$('#msg')?.remove();uid=r.user.uid;if(!save.made)save.name=(r.user.displayName||'Driver').slice(0,16);save.made=1;store();$('#acc')?.remove();profile()}).catch(e=>say('Google login fail: '+e.code+' | '+location.origin))}
 function account(){$('#acc')?.remove();document.body.insertAdjacentHTML('beforeend',`<div id="acc"><h2>${save.made?'Edit profile':'Create your account'}</h2><div class="avs">${AV.map((_,i)=>`<button data-a="${i}" class="${i==save.av?'on':''}">${avatar(i)}</button>`).join('')}</div><input id="nm" maxlength="16" placeholder="Player name" value="${save.made?esc(save.name):''}"><button id="gg">Continue with Google</button><button id="ok2">${save.made?'Save':'Create profile on this phone'}</button></div>`);
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{save.av=+b.dataset.a;document.querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x==b))});
 $('#gg').onclick=google;$('#ok2').onclick=()=>{const n=$('#nm').value.trim();if(!n)return $('#nm').focus();save.name=n;save.made=1;store();$('#acc').remove();menu()}}
